@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.shiptrack.config.UserPrincipal;
+import com.shiptrack.dtos.AdminShipmentResponse;
 import com.shiptrack.dtos.AgentShipmentResponse;
 import com.shiptrack.dtos.AssignAgentRequest;
 import com.shiptrack.dtos.CreateShipmentRequest;
@@ -82,7 +83,7 @@ public class ShipmentController {
     // Admin: get all shipments
     @GetMapping("/all")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<ShipmentResponse>> getAllShipments() {
+    public ResponseEntity<List<AdminShipmentResponse>> getAllShipments() {
         return ResponseEntity.ok(shipmentService.getAllShipments());
     }
 

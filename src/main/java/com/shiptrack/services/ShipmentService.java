@@ -6,6 +6,7 @@ import java.util.Optional;
 
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.shiptrack.dtos.AssignAgentRequest;
 import com.shiptrack.dtos.CreateShipmentRequest;
@@ -20,6 +21,9 @@ import com.shiptrack.models.User;
 import com.shiptrack.repositories.ShipmentRepository;
 import com.shiptrack.repositories.TrackingEventRepository;
 import com.shiptrack.repositories.UserRepository;
+
+
+import com.shiptrack.dtos.AdminShipmentResponse;
 import com.shiptrack.dtos.AgentShipmentResponse;
 
 import lombok.RequiredArgsConstructor;
@@ -152,11 +156,12 @@ public class ShipmentService {
         return toShipmentResponse(savedShipment);
     }
 
-    // ===== Admin: get all shipments =====
-    public List<ShipmentResponse> getAllShipments() {
+ // ===== Admin: get all shipments (with assigned agent) =====
+    @Transactional(readOnly = true)
+    public List<AdminShipmentResponse> getAllShipments() {
         return shipmentRepository.findAll()
                 .stream()
-                .map(this::toShipmentResponse)
+                .map(this::toAdminShipmentResponse)
                 .toList();
     }
 
@@ -195,6 +200,24 @@ public class ShipmentService {
                 shipment.getWeightKg(),
                 shipment.getStatus(),
                 shipment.getCreatedAt()
+        );
+    }
+    
+ // ===== Helper: Entity -> admin response (includes assigned agent) =====
+    private AdminShipmentResponse toAdminShipmentResponse(Shipment shipment) {
+        User agent = shipment.getAgent();
+
+        return new AdminShipmentResponse(
+                shipment.getId(),
+                shipment.getSenderName(),
+                shipment.getSenderCity(),
+                shipment.getReceiverName(),
+                shipment.getReceiverCity(),
+                shipment.getWeightKg(),
+                shipment.getStatus(),
+                shipment.getCreatedAt(),
+                agent != null ? agent.getId() : null,
+                agent != null ? agent.getName() : null
         );
     }
 	
