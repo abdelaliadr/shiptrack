@@ -26,3 +26,6 @@ export const STATUS_COLORS = {
   DELIVERED: '#22c55e',
   FAILED: '#ef4444',
 }
+
+// Everything that is on the road, used for the "In transit" stat
+export const IN_TRANSIT_STATUSES = ['PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY']

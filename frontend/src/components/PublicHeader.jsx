@@ -15,7 +15,7 @@ export default function PublicHeader() {
 
         {token ? (
           <Link to={ROLE_HOME[role] || '/login'} className="btn-ghost">
-            Back to my dashboard
+            { role === 'BUSINESS' ? 'Back to my dashboard' : 'Back to shipments'}
           </Link>
         ) : (
           <Link to="/login" className="btn-ghost">

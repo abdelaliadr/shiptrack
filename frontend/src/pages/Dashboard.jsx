@@ -10,18 +10,9 @@ import {
 import Loader from '../components/Loader'
 
 import { useMyShipments } from '../hooks/useShipments'
-import { STATUS_LIST, STATUS_COLORS } from '../constants/shipmentStatus'
+import StatCard from '../components/StatCard'
+import { STATUS_LIST, STATUS_COLORS, IN_TRANSIT_STATUSES } from '../constants/shipmentStatus'
 
-const IN_TRANSIT_STATUSES = ['PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY']
-
-function StatCard({ label, value }) {
-  return (
-    <div className="card">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="text-3xl font-bold mt-1">{value}</p>
-    </div>
-  )
-}
 
 function CustomBar(props) {
   const { x, y, width, height, payload } = props

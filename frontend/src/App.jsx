@@ -10,6 +10,9 @@ import MyShipments from './pages/MyShipments'
 import CreateShipment from './pages/CreateShipment'
 import TrackSearch from './pages/TrackSearch'
 import TrackingPage from './pages/TrackingPage'
+import AssignedShipments from './pages/AssignedShipments'
+import UpdateStatus from './pages/UpdateStatus'
+import AdminShipments from './pages/AdminShipments'
 
 // Visiting "/" sends you to the right place depending on login state
 function HomeRedirect() {
@@ -42,22 +45,27 @@ export default function App() {
 <Route path="/shipments" element={<MyShipments />} />
 <Route path="/shipments/new" element={<CreateShipment />} />
 </Route>
-      <Route
-        path="/agent"
-        element={
-          <ProtectedRoute allowedRoles={['AGENT']}>
-            <h1 className="p-8 text-2xl">Agent dashboard</h1>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={['ADMIN']}>
-            <h1 className="p-8 text-2xl">Admin panel</h1>
-          </ProtectedRoute>
-        }
-      />
+      {/* AGENT area */}
+<Route
+  element={
+    <ProtectedRoute allowedRoles={['AGENT']}>
+      <Layout />
+    </ProtectedRoute>
+  }
+>
+  <Route path="/agent" element={<AssignedShipments />} />
+  <Route path="/agent/shipments/:id" element={<UpdateStatus />} />
+</Route>
+      {/* ADMIN area */}
+<Route
+  element={
+    <ProtectedRoute allowedRoles={['ADMIN']}>
+      <Layout />
+    </ProtectedRoute>
+  }
+>
+  <Route path="/admin" element={<AdminShipments />} />
+</Route>
 
       {/* Anything else */}
       <Route path="*" element={<Navigate to="/" replace />} />
