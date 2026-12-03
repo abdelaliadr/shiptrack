@@ -14,6 +14,7 @@ import com.shiptrack.dtos.ShipmentDetailResponse;
 import com.shiptrack.dtos.ShipmentResponse;
 import com.shiptrack.dtos.TrackingEventResponse;
 import com.shiptrack.dtos.UpdateStatusRequest;
+import com.shiptrack.models.Role;
 import com.shiptrack.models.Shipment;
 import com.shiptrack.models.ShipmentStatus;
 import com.shiptrack.models.TrackingEvent;
@@ -27,6 +28,9 @@ import com.shiptrack.dtos.AdminShipmentResponse;
 import com.shiptrack.dtos.AgentShipmentResponse;
 
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
+import com.shiptrack.exceptions.ApiException;
 
 @Service
 @RequiredArgsConstructor
@@ -82,7 +86,7 @@ public class ShipmentService {
     public ShipmentDetailResponse getShipmentById(Long id) {
 
         Shipment shipment = shipmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Shipment not found"));
+        		.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Shipment not found"));
 
         List<TrackingEvent> events = trackingEventRepository.findByShipmentIdOrderByCreatedAtAsc(id);
 
@@ -112,7 +116,17 @@ public class ShipmentService {
     public ShipmentResponse updateStatus(Long shipmentId, UpdateStatusRequest request, User updatedBy) {
 
         Shipment shipment = shipmentRepository.findById(shipmentId)
-                .orElseThrow(() -> new RuntimeException("Shipment not found"));
+        		.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Shipment not found"));
+        
+     // An AGENT may only update shipments assigned to them. ADMIN may update any.
+        if (updatedBy.getRole() == Role.AGENT) {
+            boolean isAssignedToThisAgent = shipment.getAgent() != null
+                    && shipment.getAgent().getId().equals(updatedBy.getId());
+
+            if (!isAssignedToThisAgent) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "This shipment is not assigned to you");
+            }
+        }
 
         shipment.setStatus(request.getStatus());
 
@@ -134,7 +148,7 @@ public class ShipmentService {
 
         // Load owner explicitly before passing to async email service
         User owner = userRepository.findById(shipment.getOwner().getId())
-                .orElseThrow(() -> new RuntimeException("Owner not found"));
+        		.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Owner not found"));
 
         emailService.sendStatusUpdateEmail(owner, savedShipment, savedEvent);
 
@@ -145,10 +159,10 @@ public class ShipmentService {
     public ShipmentResponse assignAgent(Long shipmentId, AssignAgentRequest request) {
 
         Shipment shipment = shipmentRepository.findById(shipmentId)
-                .orElseThrow(() -> new RuntimeException("Shipment not found"));
+        		.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Shipment not found"));
 
         User agent = userRepository.findById(request.getAgentId())
-                .orElseThrow(() -> new RuntimeException("Agent not found"));
+        		.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Agent not found"));
 
         shipment.setAgent(agent);
         Shipment savedShipment = shipmentRepository.save(shipment);

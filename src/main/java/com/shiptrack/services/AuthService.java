@@ -13,6 +13,8 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import com.shiptrack.exceptions.ApiException;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +29,7 @@ public class AuthService {
 
         // Check email not already taken
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("Email already registered");
+        	throw new ApiException(HttpStatus.CONFLICT, "Email already registered");
         }
 
         // Build and save the user
@@ -55,7 +57,7 @@ public class AuthService {
 
         // If we get here, credentials are correct
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        		.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
 
         String token = jwtUtil.generateToken(new UserPrincipal(user));
         return new AuthResponse(token, user.getRole().name(), user.getName());

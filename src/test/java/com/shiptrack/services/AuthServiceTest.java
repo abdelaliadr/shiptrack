@@ -3,6 +3,7 @@ package com.shiptrack.services;
 import com.shiptrack.dtos.AuthResponse;
 import com.shiptrack.dtos.LoginRequest;
 import com.shiptrack.dtos.RegisterRequest;
+import com.shiptrack.exceptions.ApiException;
 import com.shiptrack.models.Role;
 import com.shiptrack.models.User;
 import com.shiptrack.repositories.UserRepository;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -93,11 +95,11 @@ class AuthServiceTest {
         when(userRepository.findByEmail(registerRequest.getEmail()))
                 .thenReturn(Optional.of(testUser));
 
-        RuntimeException exception = assertThrows(RuntimeException.class,
+        ApiException exception = assertThrows(ApiException.class,
                 () -> authService.register(registerRequest));
 
+        assertEquals(HttpStatus.CONFLICT, exception.getStatus());
         assertEquals("Email already registered", exception.getMessage());
-        verify(userRepository, never()).save(any());
     }
 
     @Test

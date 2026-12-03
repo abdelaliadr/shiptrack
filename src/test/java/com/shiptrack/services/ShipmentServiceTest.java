@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import com.shiptrack.exceptions.ApiException;
+import org.springframework.http.HttpStatus;
+
 @ExtendWith(MockitoExtension.class)
 class ShipmentServiceTest {
 
@@ -75,6 +78,7 @@ class ShipmentServiceTest {
                 .receiverPhone("0677654321")
                 .receiverAddress("12 Rue Allal Ben Abdellah")
                 .receiverCity("Fes")
+                .agent(agentUser)
                 .weightKg(new BigDecimal("1.2"))
                 .status(ShipmentStatus.PENDING)
                 .owner(businessUser)
@@ -149,12 +153,12 @@ class ShipmentServiceTest {
 
     @Test
     void getShipmentById_shouldThrowWhenNotFound() {
-        when(shipmentRepository.findById(99L))
-                .thenReturn(Optional.empty());
+        when(shipmentRepository.findById(99L)).thenReturn(Optional.empty());
 
-        RuntimeException exception = assertThrows(RuntimeException.class,
+        ApiException exception = assertThrows(ApiException.class,
                 () -> shipmentService.getShipmentById(99L));
 
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
         assertEquals("Shipment not found", exception.getMessage());
     }
 
@@ -233,5 +237,25 @@ class ShipmentServiceTest {
         verify(shipmentRepository, times(1)).save(argThat(s ->
                 s.getDeliveredAt() != null
         ));
+    }
+    
+    @Test
+    void updateStatus_shouldRejectAgentNotAssignedToShipment() {
+        User otherAgent = User.builder()
+                .id(3L)
+                .name("Other Agent")
+                .role(Role.AGENT)
+                .build();
+
+        UpdateStatusRequest request = new UpdateStatusRequest();
+        request.setStatus(ShipmentStatus.PICKED_UP);
+
+        when(shipmentRepository.findById(1L)).thenReturn(Optional.of(testShipment));
+
+        ApiException exception = assertThrows(ApiException.class,
+                () -> shipmentService.updateStatus(1L, request, otherAgent));
+
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatus());
+        verify(shipmentRepository, never()).save(any());
     }
 }
